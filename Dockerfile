@@ -9,15 +9,14 @@ ARG TINYASR_COMMIT
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         ca-certificates \
-        git \
+        curl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
-RUN git init tinyasr \
-    && cd tinyasr \
-    && git remote add origin https://github.com/dkaraush/tinyasr.git \
-    && git fetch --depth 1 origin "${TINYASR_COMMIT}" \
-    && git checkout --detach FETCH_HEAD
+RUN mkdir -p /src/tinyasr \
+    && curl -fsSL --retry 3 --retry-delay 2 \
+        "https://github.com/dkaraush/tinyasr/archive/${TINYASR_COMMIT}.tar.gz" \
+    | tar -xz --strip-components=1 -C /src/tinyasr
 
 WORKDIR /src/tinyasr
 RUN cargo build --release --features c-api \

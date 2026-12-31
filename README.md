@@ -100,6 +100,14 @@ wyoming-tinyasr --uri tcp://0.0.0.0:10300 --zeroconf
 
 ## Docker & Docker Compose
 
+A prebuilt image is published to GitHub Container Registry on every `main` commit and release tag:
+
+```bash
+docker pull ghcr.io/foresmirnov-dev/wyoming-tinyasr:latest
+```
+
+To build locally with Docker Compose:
+
 1. Download models into `./data`:
 
 ```bash

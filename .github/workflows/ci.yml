@@ -29,6 +29,9 @@ jobs:
       - name: Lint with ruff
         run: ruff check .
 
+      - name: Type-check with mypy
+        run: mypy --ignore-missing-imports wyoming_tinyasr scripts/download_models.py
+
       - name: Run unit tests (no native library required)
         env:
           TINYASR_LIB: /nonexistent/libtinyasr.so.0
