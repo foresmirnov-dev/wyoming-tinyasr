@@ -1,0 +1,32 @@
+[Unit]
+Description=Wyoming TinyASR Speech-to-Text Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# For a user service (`systemctl --user`), leave User/Group commented out.
+# For a system service, create a dedicated user and uncomment:
+# User=wyoming
+# Group=wyoming
+Environment=TINYASR_MODEL_DIR=%h/.local/share/tinyasr
+Environment=TINYASR_LIB=%h/.local/lib/libtinyasr.so.0
+Environment=WYOMING_TINYASR_LANGUAGE=auto
+Environment=WYOMING_TINYASR_THREADS=4
+Environment=WYOMING_TINYASR_BEAM_SIZE=4
+ExecStart=%h/.local/share/wyoming-tinyasr/.venv/bin/wyoming-tinyasr --uri tcp://127.0.0.1:10300
+Restart=on-failure
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=%h/.local/share/tinyasr %h/.local/lib
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=default.target

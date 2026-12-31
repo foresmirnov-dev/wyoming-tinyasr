@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wyoming-tinyasr"
+dynamic = ["version"]
+description = "Lightweight Wyoming speech-to-text server powered by TinyASR (libtinyasr + Silero VAD + TinyLID)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "foresmirnov-dev", email = "308812133+foresmirnov-dev@users.noreply.github.com"},
+]
+keywords = ["wyoming", "home-assistant", "linux-voice-assistant", "tinyasr", "stt", "asr", "speech-to-text"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "wyoming>=1.10.0,<2",
+    "numpy>=1.24",
+]
+
+[project.urls]
+Homepage = "https://github.com/foresmirnov-dev/wyoming-tinyasr"
+Repository = "https://github.com/foresmirnov-dev/wyoming-tinyasr"
+Issues = "https://github.com/foresmirnov-dev/wyoming-tinyasr/issues"
+Changelog = "https://github.com/foresmirnov-dev/wyoming-tinyasr/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+zeroconf = [
+    "wyoming[zeroconf]",
+]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "build>=1.2",
+    "twine>=5",
+]
+
+[project.scripts]
+wyoming-tinyasr = "wyoming_tinyasr.__main__:run"
+
+[tool.setuptools.dynamic]
+version = {attr = "wyoming_tinyasr.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["wyoming_tinyasr", "wyoming_tinyasr.*"]
+exclude = ["tests", "tests.*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+    "native: tests requiring libtinyasr.so.0 and TinyASR model files on disk",
+]

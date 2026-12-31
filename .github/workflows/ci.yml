@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run unit tests (no native library required)
+        env:
+          TINYASR_LIB: /nonexistent/libtinyasr.so.0
+          TINYASR_MODEL_DIR: /nonexistent/models
+        run: pytest -m "not native" -v
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Validate distributions with twine
+        run: twine check dist/*
+
+      - name: Smoke-test wheel in clean virtualenv
+        run: |
+          python -m venv .smoke-venv
+          .smoke-venv/bin/pip install dist/*.whl
+          .smoke-venv/bin/wyoming-tinyasr --version
+          .smoke-venv/bin/wyoming-tinyasr --help > /dev/null

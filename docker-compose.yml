@@ -1,0 +1,21 @@
+services:
+  wyoming-tinyasr:
+    build: .
+    image: wyoming-tinyasr:latest
+    container_name: wyoming-tinyasr
+    restart: unless-stopped
+    # Note: for --zeroconf mDNS discovery on your LAN, switch to `network_mode: host`
+    # and pass `--zeroconf` in `command`.
+    ports:
+      - "10300:10300"
+    volumes:
+      - ./data:/data:ro
+    environment:
+      TINYASR_MODEL_DIR: /data
+      WYOMING_TINYASR_LANGUAGE: auto
+      WYOMING_TINYASR_THREADS: "4"
+      WYOMING_TINYASR_BEAM_SIZE: "4"
+      WYOMING_TINYASR_MAX_AUDIO_SECONDS: "300"
+    command:
+      - --uri
+      - tcp://0.0.0.0:10300
